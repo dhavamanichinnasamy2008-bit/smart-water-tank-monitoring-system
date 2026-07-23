@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <meta http-equiv="refresh" content="5">
+
+    <style>
+
+progress{
+    width:300px;
+    height:25px;
+}
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f7fc;
+    margin:0;
+    padding:20px;
+    text-align:center;
+}
+
+footer{
+    margin-top:40px;
+    color:gray;
+    font-size:15px;
+}
+
+hr{
+    margin-top:40px;
+}
+
+h1{
+    color:#004080;
+}
+
+.card{
+    width:500px;
+    margin:20px auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+    text-align:left;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h2{
+    color:#333;
+}   
+.btn{
+    background:#007bff;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    margin:10px;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn:hover{
+    background:#0056b3;
+    transform:scale(1.05);
+}
+
+@media screen and (max-width:768px){
+
+    .card{
+        width:90%;
+    }
+
+    table{
+        width:100%;
+        font-size:14px;
+    }
+
+    canvas{
+        width:100% !important;
+        height:auto !important;
+    }
+
+    .btn{
+        width:90%;
+        margin:10px auto;
+        display:block;
+    }
+
+}
+
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="container"></div>
+
+<h1 style="text-align:center;color:#007bff;">
+    💧 Smart Water Tank Monitoring System
+</h1>
+
+<div class="card">
+
+<h2>💧 Water Level : {{ data[1] }}%</h2>
+
+<progress value="{{ data[1] }}" max="100"></progress>
+<p>{{ data[1] }}%</p>
+
+<h2>
+
+🚰 Tank Status :
+<span style="color:
+{% if data[3] == 'FULL' %}
+green
+{% elif data[3] == 'NORMAL' %}
+orange
+{% else %}
+red
+{% endif %}
+">
+{{ data[3] }}
+</span>
+</h2>
+
+<h2>
+
+⚙️ Motor Status :
+<span style="color:
+{% if data[2] == 'ON' %}
+green
+{% else %}
+red
+{% endif %}
+">
+{{ data[2] }}
+</span>
+</h2>
+
+<h2>
+🚨 Alert Status :
+<span style="color:
+{% if 'Tank Full' in alert %}
+green
+{% elif 'Normal' in alert %}
+orange
+{% elif 'Low' in alert %}
+darkorange
+{% else %}
+red
+{% endif %}
+">
+{{ alert }}
+</span>
+</h2>
+
+<h2>Date : {{ data[4] }}</h2>
+
+<h2>Time : {{ data[5] }}</h2>
+
+</div>
+
+<h2>Recent Water Level History</h2>
+
+<table border="1" cellpadding="10" cellspacing="0" style="margin:auto; background:white;">
+
+<tr>
+    <th>ID</th>
+    <th>Water Level</th>
+    <th>Tank Status</th>
+    <th>Motor Status</th>
+    <th>Date</th>
+    <th>Time</th>
+</tr>
+
+{% for row in history %}
+
+<tr>
+    <td>{{ row[0] }}</td>
+    <td>{{ row[1] }}%</td>
+    <td>{{ row[3] }}</td>
+    <td>{{ row[2] }}</td>
+    <td>{{ row[4] }}</td>
+    <td>{{ row[5] }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+<h2>Water Level History Graph</h2>
+
+<canvas id="waterChart" width="700" height="300"></canvas>
+
+<script>
+const ctx = document.getElementById('waterChart').getContext('2d');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ ids|tojson }},
+        datasets: [{
+            label: 'Water Level (%)',
+            data: {{ levels|tojson }},
+            borderColor: 'blue',
+            backgroundColor: 'lightblue',
+            fill: false,
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        }
+    }
+});
+</script>
+
+<a href="/logout">
+    <button class="btn">🚪 Logout</button>
+</a>
+
+<a href="/export">
+    <button class="btn">📄 Export CSV</button>
+</a>
+
+...
+
+<hr>
+
+<footer>
+    <p>
+        💧 Smart Water Tank Monitoring System <br>
+        Developed using <b>Python • Flask • SQLite</b><br>
+        © 2026 All Rights Reserved
+    </p>
+</footer>
+
+</div>
+
+</body>
+
+</html>
